@@ -112,7 +112,7 @@ abstract public class ClassArmor extends Armor {
 			case HUNTRESS:
 				classArmor = new HuntressArmor();
 				break;
-			case DUELIST: case GOJO:
+			case DUELIST:
 				classArmor = new DuelistArmor();
 				break;
 			case CLERIC:
