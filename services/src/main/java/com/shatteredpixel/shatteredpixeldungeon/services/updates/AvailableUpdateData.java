@@ -30,4 +30,7 @@ public class AvailableUpdateData {
 
 	public String URL;
 
+	//direct link to an installable package (e.g. an .apk), if there is one
+	public String packageURL;
+
 }

@@ -391,6 +391,26 @@ public class TitleScene extends PixelScene {
 		}
 	}
 
+	private static boolean autoPrompted = false;
+
+	//tells the player about an available update and lets them start it
+	public static void showUpdatePrompt( final AvailableUpdateData update ){
+		ShatteredPixelDungeon.scene().addToFront( new WndOptions(
+				Icons.get(Icons.CHANGES),
+				update.versionName == null ? Messages.get(ChangesButton.class,"title") : Messages.get(ChangesButton.class,"versioned_title", update.versionName),
+				update.desc == null ? Messages.get(ChangesButton.class,"desc") : update.desc,
+				Messages.get(ChangesButton.class, Updates.canInstallInApp(update) ? "update_now" : "update"),
+				Messages.get(ChangesButton.class,"later")
+		) {
+			@Override
+			protected void onSelect(int index) {
+				if (index == 0) {
+					Updates.launchUpdate(update);
+				}
+			}
+		});
+	}
+
 	private static class ChangesButton extends StyledButton {
 
 		public ChangesButton( Chrome.Type type, String label ){
@@ -407,6 +427,11 @@ public class TitleScene extends PixelScene {
 			if (!updateShown && Updates.updateAvailable()){
 				updateShown = true;
 				text(Messages.get(TitleScene.class, "update"));
+				//offer an update found by the automatic check right away, once per launch
+				if (!autoPrompted){
+					autoPrompted = true;
+					showUpdatePrompt(Updates.updateData());
+				}
 			}
 
 			if (updateShown){
@@ -417,25 +442,7 @@ public class TitleScene extends PixelScene {
 		@Override
 		protected void onClick() {
 			if (Updates.updateAvailable()){
-				AvailableUpdateData update = Updates.updateData();
-
-				ShatteredPixelDungeon.scene().addToFront( new WndOptions(
-						Icons.get(Icons.CHANGES),
-						update.versionName == null ? Messages.get(this,"title") : Messages.get(this,"versioned_title", update.versionName),
-						update.desc == null ? Messages.get(this,"desc") : update.desc,
-						Messages.get(this,"update"),
-						Messages.get(this,"changes")
-				) {
-					@Override
-					protected void onSelect(int index) {
-						if (index == 0) {
-							Updates.launchUpdate(Updates.updateData());
-						} else if (index == 1){
-							ChangesScene.changesSelected = 0;
-							ShatteredPixelDungeon.switchNoFade( ChangesScene.class );
-						}
-					}
-				});
+				showUpdatePrompt(Updates.updateData());
 
 			} else {
 				ChangesScene.changesSelected = 0;

@@ -9,6 +9,9 @@
 	<uses-permission android:name="android.permission.VIBRATE" />
 	<uses-permission android:name="android.permission.INTERNET" />
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+	<!-- in-app updates of this modded build -->
+	<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+	<uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
 	<!--Auto-generated permission that isn't needed-->
 	<uses-permission android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" tools:node="remove" />
@@ -42,6 +45,9 @@
 		<activity
 			android:name=".AndroidMissingNativesHandler">
 		</activity>
+		<receiver
+			android:name=".AndroidUpdateInstaller$Receiver"
+			android:exported="false" />
 	</application>
 
 </manifest>

@@ -352,4 +352,15 @@ public class AndroidPlatformSupport extends PlatformSupport {
 		}
 	}
 	
+
+	@Override
+	public boolean supportsInAppUpdate() {
+		return true;
+	}
+
+	@Override
+	public void installUpdate(String url, UpdateInstallListener listener) {
+		AndroidUpdateInstaller.start(AndroidLauncher.instance, url, listener);
+	}
+
 }

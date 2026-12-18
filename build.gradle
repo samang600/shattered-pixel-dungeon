@@ -18,6 +18,10 @@ allprojects {
         appVersionCode = 922
         appVersionName = '4.0.2'
 
+        //build number of this modded version, increase it by one for every published update.
+        //in-app updates compare it against the "mod-<number>" tags of the mod's GitHub releases
+        modBuild = 1
+
         appJavaCompatibility = JavaVersion.VERSION_11
 
         appAndroidCompileSDK = 36   //Android 15

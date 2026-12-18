@@ -18,3 +18,6 @@ local.properties
 #intellij project files
 *.iml
 *.idea
+
+# signing key of the modded build, kept out of the repository
+android/mod-signing.jks

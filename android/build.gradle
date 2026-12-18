@@ -23,12 +23,35 @@ android {
         targetSdkVersion appAndroidTargetSDK
     }
 
+    //Updates only install over an app signed with the same key, so the mod needs one key that
+    //stays the same across builds. Without the keystore file the default debug key is used,
+    //which is different on every machine (such builds can't update each other).
+    def modKeystore = rootProject.file('android/mod-signing.jks')
+    signingConfigs {
+        mod {
+            storeFile modKeystore
+            storePassword 'spd-mod-key'
+            keyAlias 'spdmod'
+            keyPassword 'spd-mod-key'
+        }
+    }
+
     buildTypes {
         debug {
-            applicationIdSuffix ".indev"
-            versionNameSuffix '-INDEV'
+            //this is the build type the mod is published with.
+            //It has its own package so it installs next to other versions of the game
+            applicationIdSuffix ".mod"
+            //'INDEV' keeps the debug conveniences (e.g. all heroes unlocked) turned on
+            versionNameSuffix "-INDEV-m${modBuild}"
+            manifestPlaceholders = [appName: 'Shattered PD Mod']
+            //the system only installs an update if its version code is higher,
+            //AndroidLauncher splits this back into the game version and the mod build number
+            android.defaultConfig.versionCode = appVersionCode * 1000 + modBuild
+            if (modKeystore.exists()) {
+                signingConfig signingConfigs.mod
+            }
             dependencies {
-                debugImplementation project(':services:updates:debugUpdates')
+                debugImplementation project(':services:updates:modUpdates')
                 debugImplementation project(':services:news:debugNews')
             }
         }

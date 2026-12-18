@@ -57,6 +57,9 @@ public class AndroidLauncher extends AndroidApplication {
 	
 	private static AndroidPlatformSupport support;
 	
+	//must match the factor used for versionCode in android/build.gradle
+	private static final int MOD_VERSION_FACTOR = 1000;
+
 	@SuppressLint("SetTextI18n")
 	@Override
 	protected void onCreate (Bundle savedInstanceState) {
@@ -88,6 +91,12 @@ public class AndroidLauncher extends AndroidApplication {
 				Game.versionCode = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
 			} catch (PackageManager.NameNotFoundException e) {
 				Game.versionCode = 0;
+			}
+			//the mod's package version is (game version code * 1000 + mod build number),
+			// so that each mod release counts as newer to the system. Split them apart again.
+			if (Game.versionCode >= MOD_VERSION_FACTOR) {
+				Game.modBuild = Game.versionCode % MOD_VERSION_FACTOR;
+				Game.versionCode = Game.versionCode / MOD_VERSION_FACTOR;
 			}
 
 			Gdx.app = this;

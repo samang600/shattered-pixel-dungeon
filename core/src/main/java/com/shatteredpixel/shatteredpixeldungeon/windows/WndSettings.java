@@ -31,6 +31,10 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.services.news.News;
 import com.shatteredpixel.shatteredpixeldungeon.services.updates.Updates;
+import com.shatteredpixel.shatteredpixeldungeon.services.updates.AvailableUpdateData;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.TitleScene;
+import com.watabou.utils.Callback;
+
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.CheckBox;
 import com.shatteredpixel.shatteredpixeldungeon.ui.GameLog;
@@ -782,6 +786,7 @@ public class WndSettings extends WndTabbed {
 		CheckBox chkUpdates;
 		CheckBox chkBetas;
 		CheckBox chkWifi;
+		RedButton btnCheckNow;
 
 		@Override
 		protected void createChildren() {
@@ -814,6 +819,50 @@ public class WndSettings extends WndTabbed {
 				};
 				chkUpdates.checked(SPDSettings.updates());
 				add(chkUpdates);
+
+				//manual update check
+				btnCheckNow = new RedButton(Messages.get(this, "check_now"), 7) {
+					@Override
+					protected void onClick() {
+						enable(false);
+						text(Messages.get(DataTab.class, "checking"));
+						Updates.checkNow(new Updates.CheckCallback() {
+							@Override
+							public void onResult(final AvailableUpdateData update) {
+								Game.runOnRenderThread(new Callback() {
+									@Override
+									public void call() {
+										finishCheck();
+										if (update != null) {
+											TitleScene.showUpdatePrompt(update);
+										} else {
+											ShatteredPixelDungeon.scene().addToFront(new WndMessage(
+													Messages.get(DataTab.class, "up_to_date", Game.version)));
+										}
+									}
+								});
+							}
+
+							@Override
+							public void onFailed() {
+								Game.runOnRenderThread(new Callback() {
+									@Override
+									public void call() {
+										finishCheck();
+										ShatteredPixelDungeon.scene().addToFront(new WndMessage(
+												Messages.get(DataTab.class, "check_failed")));
+									}
+								});
+							}
+						});
+					}
+
+					private void finishCheck(){
+						enable(true);
+						text(Messages.get(DataTab.class, "check_now"));
+					}
+				};
+				add(btnCheckNow);
 
 				if (Updates.supportsBetaChannel()){
 					chkBetas = new CheckBox(Messages.get(this, "betas")) {
@@ -870,6 +919,11 @@ public class WndSettings extends WndTabbed {
 			if (chkWifi != null){
 				chkWifi.setRect(0, pos + GAP, width, BTN_HEIGHT);
 				pos = chkWifi.bottom();
+			}
+
+			if (btnCheckNow != null){
+				btnCheckNow.setRect(0, pos + GAP, width, BTN_HEIGHT);
+				pos = btnCheckNow.bottom();
 			}
 
 			height = pos;

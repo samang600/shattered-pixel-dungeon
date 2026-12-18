@@ -80,6 +80,26 @@ public abstract class PlatformSupport {
 		return Gdx.net.openURI( uri );
 	}
 
+	//*** in-app updating ***
+
+	public interface UpdateInstallListener {
+		//fraction of the download that is done, from 0 to 1
+		void onProgress( float progress );
+		//the download finished and the system installer was started
+		void onInstallStarted();
+		void onFailed( String reason );
+	}
+
+	//whether this platform can download and install an update package by itself
+	public boolean supportsInAppUpdate(){
+		return false;
+	}
+
+	//downloads the update package at the given url and starts installing it
+	public void installUpdate( String url, UpdateInstallListener listener ){
+		listener.onFailed( "not supported" );
+	}
+
 	public void setOnscreenKeyboardVisible(boolean value, boolean multiline){
 		//by default ignore multiline
 		Gdx.input.setOnscreenKeyboardVisible(value, Input.OnscreenKeyboardType.Default);

@@ -22,6 +22,9 @@
 package com.shatteredpixel.shatteredpixeldungeon.services.updates;
 
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
+import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndUpdateInstall;
+import com.watabou.noosa.Game;
 import com.watabou.utils.Callback;
 
 import java.util.Date;
@@ -73,7 +76,56 @@ public class Updates {
 		});
 	}
 
+	public interface CheckCallback {
+		//update is null if the check succeeded and there is nothing newer
+		void onResult( AvailableUpdateData update );
+		void onFailed();
+	}
+
+	//checks right now because the player asked for it: ignores the check delay and the Wi-Fi only setting
+	public static void checkNow( final CheckCallback callback ){
+		if (!supportsUpdatePrompts()){
+			callback.onFailed();
+			return;
+		}
+		service.checkForUpdate(true, SPDSettings.betas(), new UpdateService.UpdateResultCallback() {
+			@Override
+			public void onUpdateAvailable(AvailableUpdateData update) {
+				lastCheck = new Date();
+				updateData = update;
+				callback.onResult(update);
+			}
+
+			@Override
+			public void onNoUpdateFound() {
+				lastCheck = new Date();
+				updateData = null;
+				callback.onResult(null);
+			}
+
+			@Override
+			public void onConnectionFailed() {
+				lastCheck = null;
+				callback.onFailed();
+			}
+		});
+	}
+
+	//whether the update can be downloaded and installed without leaving the game
+	public static boolean canInstallInApp( AvailableUpdateData data ){
+		return data != null && data.packageURL != null && Game.platform.supportsInAppUpdate();
+	}
+
 	public static void launchUpdate( AvailableUpdateData data ){
+		if (canInstallInApp(data)){
+			ShatteredPixelDungeon.scene().addToFront( new WndUpdateInstall(data) );
+		} else {
+			service.initializeUpdate( data );
+		}
+	}
+
+	//opens the update's download in a browser instead, for when installing in-app fails
+	public static void launchUpdateExternally( AvailableUpdateData data ){
 		service.initializeUpdate( data );
 	}
 

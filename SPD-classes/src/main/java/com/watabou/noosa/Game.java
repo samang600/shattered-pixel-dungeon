@@ -55,6 +55,8 @@ public class Game implements ApplicationListener {
 	
 	public static String version;
 	public static int versionCode;
+	//build number of this modded version, used for in-app updates. 0 if unknown
+	public static int modBuild = 0;
 	
 	// Current scene
 	protected Scene scene;
